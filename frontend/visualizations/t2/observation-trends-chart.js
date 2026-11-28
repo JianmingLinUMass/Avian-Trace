@@ -109,9 +109,25 @@ export function createObservationTrendsChart({ d3 = globalThis.d3, sizing = {}, 
       group.append("path").datum(trend.series).attr("d", line).attr("fill", "none")
         .attr("stroke", "transparent").attr("stroke-width", 12).attr("pointer-events", "stroke")
         .on("click", event => select(event, trend.id));
-      group.append("path").datum(trend).attr("class", "observation-trends__line")
-        .attr("d", line(trend.series)).attr("fill", "none").attr("stroke", trend.color)
+
+      const trendLine = group.append("path")
+        .datum(trend)
+        .attr("class", "observation-trends__line")
+        .attr("d", line(trend.series))
+        .attr("fill", "none")
+        .attr("stroke", trend.color)
         .on("click", event => select(event, trend.id));
+
+      // Animate the line drawing from left to right.
+      const length = trendLine.node().getTotalLength();
+      trendLine
+        .attr("stroke-dasharray", length + " " + length)
+        .attr("stroke-dashoffset", length)
+        .transition()
+        .duration(1500)
+        .ease(d3.easeLinear)
+        .attr("stroke-dashoffset", 0);
+        
       const points = group.selectAll(".observation-trends__point")
         .data(trend.series.filter(point => point.observationRecords !== null)
           .map(point => ({ ...point, season: trend.id, label: trend.label })), point => point.year)
@@ -126,6 +142,19 @@ export function createObservationTrendsChart({ d3 = globalThis.d3, sizing = {}, 
         .on("pointerleave blur", hideTooltip)
         .on("click", (event, point) => select(event, point.season))
         .on("keydown", (event, point) => { if (event.key === "Escape") hideTooltip(); else select(event, point.season); });
+      points
+        .attr("opacity", 0)
+        .attr("r", 0)
+        .transition()
+        .delay((point, index) => {
+          const count = trend.series.filter(
+            item => item.observationRecords !== null
+          ).length;
+          return 1500 * index / Math.max(count - 1, 1);
+        })
+        .duration(150)
+        .attr("opacity", 1)
+        .attr("r", 4);
       points.append("circle").attr("r", 8).attr("fill", "transparent");
       points.append("circle").attr("class", "observation-trends__dot").attr("r", 3)
         .attr("fill", trend.color).attr("pointer-events", "none");
