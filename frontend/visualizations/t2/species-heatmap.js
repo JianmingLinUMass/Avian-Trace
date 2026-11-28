@@ -63,20 +63,58 @@ export function createSpeciesHeatmap({ d3 = globalThis.d3, sizing = {}, presenta
       .call(d3.axisLeft(y).tickSize(0).tickFormat(id => { const name=names.get(id); return compact && name.length>24 ? name.slice(0,23)+"…" : name; }))
       .call(axis => axis.select(".domain").remove());
     (compact ? monthSvg : svg).append("text").attr("x", 14).attr("y", compact ? 18 : top - 14).text("Bird species");
-    svg.append("g").selectAll(".species-heatmap__cell").data(cells, cell => cell.taxonId + ":" + cell.month)
-      .join("rect").attr("class", "species-heatmap__cell")
-      .attr("x", cell => x(cell.month)).attr("y", cell => y(cell.taxonId))
-      .attr("width", x.bandwidth()).attr("height", y.bandwidth())
+
+    // Diagonal reveal animation 
+    const speciesIndex = new Map(species.map((item, index) => [item.taxonId, index]));
+    const cellSelection = svg.append("g")
+      .attr("class", "species-heatmap__cells")
+      .selectAll(".species-heatmap__cell")
+      .data(cells, cell => cell.taxonId + ":" + cell.month)
+      .join("rect")
+      .attr("class", "species-heatmap__cell")
+      .attr("x", cell => x(cell.month))
+      .attr("y", cell => y(cell.taxonId))
+      .attr("width", x.bandwidth())
+      .attr("height", y.bandwidth())
       .attr("fill", cell => cell.frequency ? color(cell.frequency.rate) : "#d1d5db")
-      .attr("data-taxon-id", cell => cell.taxonId).attr("data-month", cell => cell.month)
-      .attr("tabindex", 0).attr("role", "img").attr("aria-describedby", tooltip.id)
-      .attr("aria-label", cell => cell.speciesName + ", " + MONTH_NAMES[cell.month - 1] + ": " +
-        (cell.frequency ? formatFrequency(cell.frequency.rate) + ", " + formatChecklistCounts(cell.frequency) : "no eligible complete checklists") +
-        " across " + startYear + "–" + endYear)
+      .attr("data-taxon-id", cell => cell.taxonId)
+      .attr("data-month", cell => cell.month)
+      .attr("tabindex", 0)
+      .attr("role", "img")
+      .attr("aria-describedby", tooltip.id)
+      .attr("aria-label", cell =>
+        cell.speciesName + ", " + MONTH_NAMES[cell.month - 1] + ": " +
+        (cell.frequency
+          ? formatFrequency(cell.frequency.rate) + ", " + formatChecklistCounts(cell.frequency)
+          : "no eligible complete checklists") +
+        " across " + startYear + "–" + endYear
+      )
       .on("pointerenter focus", showTooltip)
-      .on("pointermove", function(event) { positionTooltip(event, this); })
+      .on("pointermove", function(event) {
+        positionTooltip(event, this);
+      })
       .on("pointerleave blur", hideTooltip)
-      .on("keydown", event => { if (event.key === "Escape") hideTooltip(); });
+      .on("keydown", event => {
+        if (event.key === "Escape") hideTooltip();
+      });
+    cellSelection
+      .attr("opacity", 0)
+      .attr("transform", cell => {
+        const cx = x(cell.month) + x.bandwidth() / 2;
+        const cy = y(cell.taxonId) + y.bandwidth() / 2;
+        return `translate(${cx}, ${cy}) scale(0.7) translate(${-cx}, ${-cy})`;
+      })
+      .transition()
+      .delay(cell => {
+        const row = speciesIndex.get(cell.taxonId);
+        const column = cell.month - 1;
+        return (row + column) * 45;
+      })
+      .duration(250)
+      .ease(d3.easeCubicOut)
+      .attr("opacity", 1)
+      .attr("transform", null);
+
     const legendStart=compact?Math.min(300,Math.max(160,container.clientWidth-280)):0;
     const legendSpan=compact?Math.min(256,Math.max(120,container.clientWidth-legendStart-40)):256;
     const legend = (compact ? legendSvg : svg).append("g").attr("class", "species-heatmap__legend")
