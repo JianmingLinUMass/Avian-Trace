@@ -63,26 +63,99 @@ export function createHolidayObservationsChart({ d3 = globalThis.d3, sizing = {}
     svg.append("text").attr("x",margin.left+(width-margin.left-margin.right)/2).attr("y",height-(compact?5:14)).attr("text-anchor","middle").text("Year");
     svg.append("text").attr("transform","rotate(-90)").attr("x",-(margin.top+height-margin.bottom)/2)
       .attr("y",20).attr("text-anchor","middle").text(compact ? "Records per day" : "Average daily observation records");
-    SERIES.forEach((item,index)=>{
-      const legend=svg.append("g").attr("class","holiday-patterns__legend").attr("transform","translate("+(margin.left+index*(compact?150:200))+","+(compact?14:24)+")");
-      legend.append("line").attr("x2",28).attr("stroke",item.color).attr("stroke-width",3).attr("stroke-dasharray",item.dash);
-      legend.append("text").attr("x",36).attr("y",4).text(item.label);
-      const line=d3.line().defined(point=>point[item.key]!==null).x(point=>x(point.year)).y(point=>y(point[item.key]));
-      svg.append("path").datum(series).attr("class","holiday-patterns__line").attr("data-series",item.key)
-        .attr("d",line).attr("fill","none").attr("stroke",item.color).attr("stroke-width",2.5).attr("stroke-dasharray",item.dash);
+    
+    const clipId = `holiday-reveal-${Math.random().toString(36).slice(2)}`;
+    const clip = svg.append("defs")
+      .append("clipPath")
+      .attr("id", clipId)
+      .append("rect")
+      .attr("x", margin.left)
+      .attr("y", margin.top)
+      .attr("width", 0)
+      .attr("height", height - margin.top - margin.bottom);
+
+    // Lines
+    const lineLayer = svg.append("g")
+      .attr("class", "holiday-patterns__lines")
+      .attr("clip-path", `url(#${clipId})`);
+    SERIES.forEach(item => {
+      const line = d3.line()
+        .defined(point => point[item.key] !== null)
+        .x(point => x(point.year))
+        .y(point => y(point[item.key]));
+      lineLayer.append("path")
+        .datum(series)
+        .attr("class", "holiday-patterns__line")
+        .attr("data-series", item.key)
+        .attr("d", line)
+        .attr("fill", "none")
+        .attr("stroke", item.color)
+        .attr("stroke-width", 2.5)
+        .attr("stroke-dasharray", item.dash);
     });
+    // Reveal both lines together
+    clip
+      .transition()
+      .duration(1500)
+      .ease(d3.easeLinear)
+      .attr("width", width - margin.left - margin.right);
+    
+    // Legends
+    const legend = svg.append("g")
+      .attr("class", "holiday-patterns__legend")
+      .attr("transform", `translate(${margin.left}, ${compact ? 14 : 24})`);
+    SERIES.forEach((item, index) => {
+      const entry = legend.append("g")
+        .attr("transform", `translate(${index * (compact ? 150 : 190)}, 0)`);
+      entry.append("line")
+        .attr("x1", 0)
+        .attr("x2", 25)
+        .attr("y1", 0)
+        .attr("y2", 0)
+        .attr("stroke", item.color)
+        .attr("stroke-width", 3)
+        .attr("stroke-dasharray", item.dash);
+      entry.append("text")
+        .attr("x", 32)
+        .attr("y", 4)
+        .text(item.label);
+    });
+
     const years=svg.append("g").selectAll(".holiday-patterns__year")
       .data(series.filter(point=>point.holidayAverage!==null&&point.nonHolidayAverage!==null),point=>point.year)
       .join("g").attr("class","holiday-patterns__year").attr("data-year",point=>point.year)
       .attr("tabindex",0).attr("role","img").attr("aria-label",describe).attr("aria-describedby",tooltip.id)
       .on("pointerenter focus",showTooltip).on("pointermove",function(event){positionTooltip(event,this);})
       .on("pointerleave blur",hideTooltip).on("keydown",event=>{if(event.key==="Escape")hideTooltip();});
-    SERIES.forEach((item,index)=>{
-      years.append("circle").attr("cx",point=>x(point.year)).attr("cy",point=>y(point[item.key])).attr("r",11).attr("fill","transparent");
-      years.append("circle").attr("class","holiday-patterns__dot").attr("data-series",item.key)
-        .attr("cx",point=>x(point.year)).attr("cy",point=>y(point[item.key])).attr("r",index===0?5:3.5)
-        .attr("fill",item.color).attr("pointer-events","none");
+    
+    // Points
+    SERIES.forEach(item => {
+      const points = years.append("g")
+        .attr("class", "holiday-patterns__point")
+        .attr("data-series", item.key)
+        .attr("transform", point =>
+          `translate(${x(point.year)},${y(point[item.key])})`
+        );
+      points
+        .attr("opacity", 0)
+        .attr("r", 0)
+        .transition()
+        .delay((point, index) => {
+          const count = years.size();
+          return 1500 * index / Math.max(count - 1, 1);
+        })
+        .duration(150)
+        .attr("opacity", 1);
+      points.append("circle")
+        .attr("r", 8)
+        .attr("fill", "transparent");
+      points.append("circle")
+        .attr("class", "holiday-patterns__dot")
+        .attr("r", 3)
+        .attr("fill", item.color)
+        .attr("pointer-events", "none");
     });
+
     if(!series.some(point=>point.holidayAverage!==null)) svg.append("text").attr("x",(width+margin.left)/2)
       .attr("y",height/2).attr("text-anchor","middle").text("Observation summaries unavailable");
   }
