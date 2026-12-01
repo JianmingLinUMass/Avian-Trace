@@ -6,9 +6,9 @@
 .county-choropleth__map { display: block; width: 100%; height: 340px; cursor: grab; touch-action: none; }
 .county-choropleth__map:active { cursor: grabbing; }
 .county-choropleth__legend { display: block; width: min(100%, 480px); font: 12px system-ui, sans-serif; }
-.county-choropleth__map .county { stroke: white; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+.county-choropleth__map .county { stroke: white; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: stroke 1000ms ease, stroke-width 1000ms ease; }
 .county-choropleth__map .county:hover { stroke: #111827; stroke-width: 2; }
-.county-choropleth__map .county.is-selected { stroke: #111827; stroke-width: 3; }
+.county-choropleth__map .county.is-selected { stroke: #111827; stroke-width: 3;}
 .county-choropleth__map .county:focus-visible { outline: none; stroke: #c2410c; stroke-width: 4; }
 .county-choropleth__tooltip { position: fixed; z-index: 10; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 32px)); padding: 10px 12px; border-radius: 5px; background: #111827; color: white; font: 14px/1.5 system-ui, sans-serif; pointer-events: none; }
 .county-choropleth__map .county:focus { outline: none; }

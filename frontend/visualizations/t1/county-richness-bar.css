@@ -37,13 +37,14 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: background-color 500ms ease, box-shadow 500ms ease;
 }
 .visualization-view[data-presentation="compact"] .county-bars__county { min-height: 24px; padding: 3px 10px; }
 .county-bars__name { white-space: normal; overflow-wrap: anywhere; }
 .county-bars__county:hover { background: #f3f7f3; }
 .county-bars__county.is-selected { background: #eaf2fb; box-shadow: inset 3px 0 #2563eb; font-weight: 650; }
 .county-bars__county:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
-.county-bars__track { height: 10px; background: #edf2ee; border-radius: 2px; }
+.county-bars__track { height: 10px; background: #edf2ee; border-radius: 2px; transition: background-color 1000ms ease; }
 .county-bars__bar { display: block; height: 100%; border-radius: inherit; }
 .county-bars__bar--zero { border-left: 2px solid #93c5fd; }
 .county-bars__tooltip { position: fixed; z-index: 10; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 32px)); padding: 10px 12px; border-radius: 5px; background: #111827; color: white; font: 14px/1.5 system-ui, sans-serif; pointer-events: none; }
