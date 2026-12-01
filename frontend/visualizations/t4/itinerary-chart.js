@@ -1,6 +1,34 @@
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const precise = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
+const ANIMATION_DURATION = 1500;
+
+function animateBar(valueElement, barElement, target, maximum, duration) {
+  const start = performance.now();
+
+  // Scale duration proportionally to the target value.
+  const actualDuration = Math.max(300, duration * (target / maximum));
+
+  function update(now) {
+    const progress = Math.min((now - start) / actualDuration, 1);
+    // Ease-out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = target * eased;
+    valueElement.textContent = precise.format(current);
+    barElement.style.height = (100 * current / maximum) + "%";
+    if (progress < 1) {
+      requestAnimationFrame(update);
+    } else {
+      valueElement.textContent = precise.format(target);
+      barElement.style.height = (100 * target / maximum) + "%";
+    }
+  }
+
+  valueElement.textContent = "0.00";
+  barElement.style.height = "0%";
+  requestAnimationFrame(update);
+}
+
 function text(document, tag, value, className) {
   const element = document.createElement(tag);
   element.textContent = value;
@@ -36,7 +64,7 @@ export function renderItineraryBars(document, { plans, selected, countyWide, onS
     const active = selected === plan;
     const label = countyWide ? index + 1 + (index === 0 ? " stop" : " stops") : "Combo " + (index + 1);
     const names = plan.hotspots.map(hotspot => hotspot.name).join(" · ");
-    const score = precise.format(plan.expectedSpecies);
+    const score = "0.00";
     const column = text(document, "button", "", "itinerary-bars__row");
     column.type = "button";
     column.setAttribute("aria-pressed", String(active));
@@ -44,9 +72,10 @@ export function renderItineraryBars(document, { plans, selected, countyWide, onS
     column.title = names;
     const track = text(document, "span", "", "itinerary-bars__track");
     const bar = text(document, "span", "", "itinerary-bars__bar");
-    bar.style.height = 100 * plan.expectedSpecies / scale.max + "%";
+    const valueElement = text(document, "span", "0.00", "itinerary-bars__value");
+    column.append(valueElement, track, text(document, "span", label, "itinerary-bars__caption"));
     track.append(bar);
-    column.append(text(document, "span", score, "itinerary-bars__value"), track, text(document, "span", label, "itinerary-bars__caption"));
+    animateBar(valueElement, bar, plan.expectedSpecies, scale.max, ANIMATION_DURATION);
     column.addEventListener("click", () => onSelect(plan, index));
     columns.append(column);
   }

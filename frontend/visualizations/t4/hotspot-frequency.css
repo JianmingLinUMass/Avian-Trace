@@ -56,17 +56,22 @@
 .hotspot-frequency.visualization-view .itinerary-bars button.itinerary-bars__row[aria-pressed="true"] { background: #eaf3ec; font-weight: 650; }
 .itinerary-bars__value { align-self: end; justify-self: center; font-size: .84em; color: #244339; font-variant-numeric: tabular-nums; }
 .itinerary-bars__track {
-  align-self: stretch;
   position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
   border-bottom: 1px solid #90a598;
 }
 .itinerary-bars__bar {
   position: absolute;
   bottom: 0;
-  left: 22%;
-  right: 22%;
+  left: 0%;
+  width: 100%;
+  right: 0%;
   background: #9fbdab;
   border-radius: 2px 2px 0 0;
+  height: 0%;
+  transition: none;
 }
 .hotspot-frequency.visualization-view .itinerary-bars button.itinerary-bars__row[aria-pressed="true"] .itinerary-bars__bar { background: var(--itinerary-accent); }
 .itinerary-bars__caption { align-self: center; justify-self: center; font-size: .84em; color: #486257; white-space: nowrap; }
