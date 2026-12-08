@@ -12,7 +12,7 @@ Download Avian Trace on our **[Github repository](https://github.com/JianxinLin2
 
 **2.1 Full Database**
 
-To install the full database, which utilizes geographic information and bird observations of the United States:
+To install the full database (5.2GB), which utilizes geographic information and bird observations of the United States:
 
 1. Navigate to our **[google drive](https://drive.google.com/drive/folders/1dYRLeSEYjXCO4iDgs1_9ARdvllL0kgPN?usp=drive_link)**
 2. Download the `database.zip` file
@@ -20,7 +20,7 @@ To install the full database, which utilizes geographic information and bird obs
 
 **2.2 Demo (MA) Database**
 
-For a quick demo, which uses relevant information of Massachusetts rather than the whole country:
+For a quick demo (35.3MB), which uses relevant information of Massachusetts rather than the whole country:
 
 1. Navigate to our **[google drive](https://drive.google.com/drive/folders/1dYRLeSEYjXCO4iDgs1_9ARdvllL0kgPN?usp=drive_link)**
 2. Under the `MA/` folder, download the `database.zip` file
