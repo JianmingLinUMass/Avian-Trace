@@ -1,0 +1,12 @@
+.holiday-patterns-page { margin: 0; background: #f8fafc; color: #1f2937; font: 15px system-ui, sans-serif; }
+.holiday-patterns-page h2 { margin-bottom: 8px; font-size: 20px; }
+.holiday-patterns-page p { line-height: 1.5; }
+.holiday-patterns-page__note { color: #4b5563; font-size: 14px; }
+[data-role="holiday-chart"] { overflow-x: auto; border: 1px solid #d1d5db; border-radius: 6px; background: white; }
+[data-role="holiday-chart"]:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.holiday-patterns__plot { display: block; max-width: none; font: 13px system-ui, sans-serif; }
+.holiday-patterns__axis text { font: 12px system-ui, sans-serif; }
+.holiday-patterns__grid line { stroke: #e5e7eb; }
+.holiday-patterns__year:focus { outline: none; }
+.holiday-patterns__year:focus-visible .holiday-patterns__dot { stroke: #111827; stroke-width: 2; }
+.holiday-patterns__tooltip { position: fixed; z-index: 10; box-sizing: border-box; width: max-content; max-width: min(360px, calc(100vw - 32px)); padding: 10px 12px; border-radius: 5px; background: #111827; color: white; font: 14px/1.5 system-ui, sans-serif; pointer-events: none; }

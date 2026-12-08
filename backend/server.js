@@ -1,12 +1,20 @@
+import { queryMonthlyFrequency } from "./reporting-frequency.js";
+import { query } from "./database.js";
+import { registerLocationRoutes } from "./location-queries.js";
+import { getHolidayObservations } from "./holiday-observations.js";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  getSpeciesHeatmap,
+  getCountyRichness,
+  getGeographicOptions,
   getRegionSummary,
   getSpeciesTrend,
   getRichnessRanking,
-  getTopSpecies
+  getTopSpecies,
+  getTaxonNameMap
 } from "./queries.js";
 
 import registerHolidayRoutes from "./holiday-route.cjs";
@@ -22,36 +30,35 @@ const frontendPath = path.resolve(
 );
 
 app.use(express.static(frontendPath));
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 // Local development only
 const HOST = "127.0.0.1";
 
 function parseFilters(req) {
-  const region = String(req.query.region ?? "US-MA");
-  const level = String(req.query.level ?? "state");
-  const from = Number(req.query.from ?? 2012);
-  const to = Number(req.query.to ?? 2025);
+  const regionCode = String(req.query.regionCode ?? "US-MA");
+  const regionLevel = String(req.query.regionLevel ?? "state");
+  const stateCode = String(req.query.stateCode ?? "US-MA");
+  const taxonId = String(req.query.taxonId ?? "avibase-00AF5DA1");
+  const startYear = Number(req.query.startYear ?? 2012);
+  const endYear = Number(req.query.endYear ?? 2025);
   const limit = Number(req.query.limit ?? 10);
+  const sortOrder = String(req.query.sortOrder ?? "desc");
 
-  if (!["state", "county"].includes(level)) {
+  if (!["state", "county"].includes(regionLevel)) {
     throw new Error("Invalid region level");
   }
 
-  if (
-    !/^[A-Z0-9-]{2,30}$/.test(region) ||
-    (level === "state" && !/^US-[A-Z]{2}$/.test(region)) ||
-    (level === "county" && !/^US-[A-Z]{2}-[0-9]{3}$/.test(region))
-  ) {
-    throw new Error("Invalid region code");
+  if (regionLevel === "county" && !/^US-[A-Z]{2}$/.test(stateCode)) {
+    throw new Error("Invalid state code");
   }
 
   if (
-    !Number.isInteger(from) ||
-    !Number.isInteger(to) ||
-    from < 2012 ||
-    to > 2026 ||
-    from > to
+    !Number.isInteger(startYear) ||
+    !Number.isInteger(endYear) ||
+    startYear < 2012 ||
+    endYear > 2026 ||
+    startYear > endYear
   ) {
     throw new Error("Invalid year range");
   }
@@ -60,7 +67,11 @@ function parseFilters(req) {
     throw new Error("Limit must be between 1 and 100");
   }
 
-  return { region, level, from, to, limit };
+  if (!["asc", "desc"].includes(sortOrder)) {
+    throw new Error("Invalid sort order");
+  }
+
+  return { regionCode, regionLevel, stateCode, taxonId, startYear, endYear, limit, sortOrder };
 }
 
 function endpoint(handler) {
@@ -70,6 +81,7 @@ function endpoint(handler) {
       const result = await handler(req, filters);
       res.json(result);
     } catch (error) {
+      if (error.status === 503) return res.status(503).json({ error: error.message });
       if (error.message.startsWith("Invalid") ||
           error.message.startsWith("Limit") ||
           error.message.startsWith("Missing")) {
@@ -88,46 +100,73 @@ app.get("/api/health", (req, res) => {
     status: "ok",
     service: "eBird API"
   });
-});
+}); 
 
 app.get("/api/region-summary", endpoint(
   (req, f) => getRegionSummary(
-    f.region, f.level, f.from, f.to
+    f.regionCode, f.regionLevel, f.startYear, f.endYear
   )
 ));
 
 app.get("/api/species-trend", endpoint(
   (req, f) => {
-    const taxonId = String(req.query.taxon_id ?? "");
-
-    if (!/^avibase-[A-Za-z0-9-]+$/.test(taxonId)) {
-      throw new Error("Missing or invalid taxon_id");
-    }
-
     return getSpeciesTrend(
-      f.region, f.level, taxonId, f.from, f.to
+      f.regionCode, f.regionLevel, f.taxonId, f.startYear, f.endYear,
+      req.query.season === undefined ? undefined : String(req.query.season)
     );
   }
 ));
 
 app.get("/api/richness-ranking", endpoint(
   (req, f) => getRichnessRanking(
-    f.level,
-    f.level === "county"
-      ? String(req.query.state ?? "US-MA")
-      : null,
-    f.from,
-    f.to
+    f.regionLevel,
+    f.regionLevel === "county" ? f.stateCode : null,
+    f.startYear,
+    f.endYear,
+    f.limit,
+    f.sortOrder
   )
 ));
 
 app.get("/api/top-species", endpoint(
   (req, f) => getTopSpecies(
-    f.region, f.level, f.from, f.to, f.limit
+    f.regionCode, f.regionLevel, f.startYear, f.endYear, f.limit
   )
 ));
 
+app.get("/api/taxa/names", async (req, res) => {
+  try {
+    const result = await getTaxonNameMap();
+    res.json(result.data);
+  } catch (err) {
+    console.error("Failed to retrieve taxon names:", err);
+    res.status(500).json({ error: "Failed to retrieve taxon names" });
+  }
+});
+
+app.get("/api/geography", endpoint(() => getGeographicOptions()));
+
+app.get("/api/county-richness", endpoint((req, filters) => {
+  if (!/^US-[A-Z]{2}$/.test(filters.stateCode)) throw new Error("Invalid state code");
+  return getCountyRichness(filters.stateCode, filters.startYear, filters.endYear);
+}));
+
+app.get("/api/species-reporting-frequency", endpoint((req, filters) => queryMonthlyFrequency(
+  query, filters.regionCode, filters.regionLevel, filters.startYear, filters.endYear,
+  Number(req.query.speciesCount ?? 15)
+)));
+
+app.get("/api/species-heatmap", endpoint((req, filters) => getSpeciesHeatmap(
+  filters.regionCode, filters.regionLevel, filters.startYear, filters.endYear,
+  Number(req.query.speciesCount ?? 15)
+)));
+
+app.get("/api/holiday-observations", endpoint((req, filters) => getHolidayObservations(
+  String(req.query.countyCode ?? ""), filters.taxonId, filters.startYear, filters.endYear
+)));
+
 registerHolidayRoutes(app);
+registerLocationRoutes(app);
 
 app.listen(PORT, HOST, () => {
   console.log(`eBird API running at http://${HOST}:${PORT}`);

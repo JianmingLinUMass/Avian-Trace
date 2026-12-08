@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Avian Trace — Seasonal Species Heatmap</title>
+    <link rel="stylesheet" href="components/filter-header.css" />
+    <link rel="stylesheet" href="visualizations/t2/seasonal-species-heatmap.css" />
+    <link rel="stylesheet" href="styles/standalone.css">
+    <link rel="stylesheet" href="components/visualization-frame.css">
+  </head>
+  <body class="species-heatmap-page">
+    <main>
+      <h1>Seasonal Species Heatmap</h1>
+      <p>Compare monthly reporting frequency across species using complete eBird checklists.</p>
+      <div id="filters" aria-label="Species heatmap filters"></div>
+      <div id="visualization"><p role="status">Loading geographic options…</p></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script type="module" src="pages/seasonal-species-heatmap.js"></script>
+  </body>
+</html>

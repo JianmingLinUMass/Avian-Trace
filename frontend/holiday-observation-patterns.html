@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Avian Trace — Holiday Observation Patterns</title>
+    <link rel="stylesheet" href="components/filter-header.css" />
+    <link rel="stylesheet" href="visualizations/t3/holiday-observation-patterns.css" />
+    <link rel="stylesheet" href="styles/standalone.css">
+    <link rel="stylesheet" href="components/visualization-frame.css">
+  </head>
+  <body class="holiday-patterns-page">
+    <main>
+      <h1>Holiday Observation Patterns</h1>
+      <p>Compare average daily observation records on actual holidays with all other calendar dates.</p>
+      <div id="filters" aria-label="Holiday observation filters"></div>
+      <div id="visualization"><p role="status">Loading geographic options…</p></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script type="module" src="pages/holiday-observation-patterns.js"></script>
+  </body>
+</html>

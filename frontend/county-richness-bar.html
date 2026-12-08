@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Avian Trace — County Richness Bar Chart</title>
+    <link rel="stylesheet" href="components/filter-header.css" />
+    <link rel="stylesheet" href="visualizations/t1/county-richness-bar.css" />
+    <link rel="stylesheet" href="styles/standalone.css">
+    <link rel="stylesheet" href="components/visualization-frame.css">
+  </head>
+  <body class="county-bars-page">
+    <main>
+      <h1>County Richness Bar Chart</h1>
+      <p>Compare distinct recorded species across every county in a state, 2012–2025.</p>
+      <div id="filters" aria-label="County richness filters"></div>
+      <div id="visualization"><p role="status">Loading geographic options…</p></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script type="module" src="pages/county-richness-bar.js"></script>
+  </body>
+</html>

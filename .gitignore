@@ -14,10 +14,14 @@ yarn-error.log*
 # Raw and processed datasets
 raw/
 parquet/
+parquet_ma/
+.parquet_ma.lock
 *.gz
 *.gzidx
 
 # Databases
+database_ma/
+database/*.zip
 database/*.duckdb
 database/*.duckdb.wal
 database/*.sqlite
@@ -49,3 +53,8 @@ coverage/
 2026_Gaz_counties_national.txt
 2026_Gaz_state_national.txt
 
+
+# Generated reporting-frequency databases, work, checkpoints and scratch
+/database_ma/
+/.reporting-frequency/
+.reporting-frequency.lock

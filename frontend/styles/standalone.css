@@ -1,0 +1,13 @@
+.county-bars-page main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+.county-bars-page h1 { margin-bottom: 8px; font-size: 28px; }
+.county-richness-page main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+.county-richness-page h1 { margin-bottom: 8px; font-size: 28px; }
+.observation-trends-page main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+.observation-trends-page h1 { margin-bottom: 8px; font-size: 28px; }
+.species-heatmap-page main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+.species-heatmap-page h1 { margin-bottom: 8px; font-size: 28px; }
+.holiday-patterns-page main { max-width: 1100px; margin: 24px auto; padding: 0 20px; }
+.holiday-patterns-page h1 { margin-bottom: 8px; font-size: 28px; }
+.location-combinations-page main { max-width:1400px; margin:auto; padding:20px 26px; }
+.location-combinations-page h1 { margin:0 0 8px; font-size:27px; }
+@media(max-width:600px) { .location-combinations-page main { padding:14px; } }

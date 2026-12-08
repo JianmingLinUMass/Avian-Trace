@@ -1,0 +1,15 @@
+.species-heatmap-page { margin: 0; background: #f8fafc; color: #1f2937; font: 15px system-ui, sans-serif; }
+.species-heatmap-page h2 { margin-bottom: 8px; font-size: 20px; }
+.species-heatmap-page p { line-height: 1.5; }
+.species-heatmap-page__note { color: #4b5563; font-size: 14px; }
+[data-role="species-heatmap"] { overflow-x: auto; background: white; border: 1px solid #d1d5db; border-radius: 6px; }
+[data-role="species-heatmap"]:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.species-heatmap__plot { display: block; max-width: none; font: 13px system-ui, sans-serif; }
+.species-heatmap__month-axis text, .species-heatmap__species-axis text, .species-heatmap__legend text { font: 12px system-ui, sans-serif; }
+.species-heatmap__cell { stroke: #e5e7eb; stroke-width: 1; }
+.species-heatmap__cell:hover, .species-heatmap__cell:focus-visible { outline: none; stroke: #111827; stroke-width: 2; }
+.species-heatmap__tooltip { position: fixed; z-index: 10; box-sizing: border-box; width: max-content; max-width: min(300px, calc(100vw - 32px)); padding: 10px 12px; border-radius: 5px; background: #111827; color: white; font: 14px/1.5 system-ui, sans-serif; pointer-events: none; }
+
+.species-heatmap-page .filter-header select[data-filter-path="charts.t2Heatmap.speciesCount"] { width: 72px; }
+.species-heatmap-page .filter-header select[data-filter-path="charts.t2Heatmap.sortOrder"] { width: 168px; }
+.species-heatmap-page[data-presentation="compact"] .filter-header select[data-filter-path="charts.t2Heatmap.sortOrder"] { width: 102px; }
