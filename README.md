@@ -1,132 +1,83 @@
 # U.S. eBird Observation Explorer
 
-CS571 Data Visualization project exploring bird observation patterns across the United States using the eBird Basic Dataset (2012–September 2026).
+CS571 Data Visualization project exploring bird observation patterns across the United States using the eBird Basic Dataset (2012–2025).
 
-## 📦 Project Data
+## Setup and Installation
 
-**[Download Project Data — Google Drive](https://drive.google.com/drive/folders/1dYRLeSEYjXCO4iDgs1_9ARdvllL0kgPN?usp=drive_link)**
+### 1. Download the Project
 
-For the Massachusetts demo, download the latest `database.zip` from the **MA** folder and extract its three DuckDB files into `database/` at the project root. The dashboard reads the prepared databases. Parquet is only needed to rebuild summaries.
+Download Avian Trace on our **[Github repository](https://github.com/JianxinLin28/Avian-Trace)**.
 
-The project uses three DuckDB databases:
+### 2. Install the Database
 
-| Database             | Purpose                                                                      |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `ebird.duckdb`       | Species, geography, annual and monthly observation trends                    |
-| `ebird_daily.duckdb` | Holiday dates, annual average daily bird counts, and holiday-specific counts |
-| `ebird_locations.duckdb` | Hotspot catalog and annual checklist reporting frequency |
+**2.1 Full Database**
 
-## 🚀 Quick Start
+To install the full database, which utilizes geographic information and bird observations of the United States:
 
-Install dependencies and start the server:
+1. Navigate to our **[google drive](https://drive.google.com/drive/folders/1dYRLeSEYjXCO4iDgs1_9ARdvllL0kgPN?usp=drive_link)**
+2. Download the `database.zip` file
+3. Extract its three DuckDB files into `database/` at the project root.
+
+**2.2 Demo (MA) Database**
+
+For a quick demo, which uses relevant information of Massachusetts rather than the whole country:
+
+1. Navigate to our **[google drive](https://drive.google.com/drive/folders/1dYRLeSEYjXCO4iDgs1_9ARdvllL0kgPN?usp=drive_link)**
+2. Under the `MA/` folder, download the `database.zip` file
+3. Extract its three DuckDB files into `database/` at the project root.
+
+### 3. Install Dependencies
+
+At the project root, run the following command to install the dependencies needed for executing the dashboard:
 
 ```bash
 npm install
+```
+
+### 4. Start the Server
+
+Run the following command to start the server:
+
+```bash
 npm start
 ```
 
-The server runs at http://127.0.0.1:3000. Open the [Dashboard](http://127.0.0.1:3000/dashboard.html) for monthly species frequency and ranked birding itineraries.
+Once the server starts successfully, it will be accessible at: http://127.0.0.1:3000
 
-To run on another port: do 
+To run on another port: do
 
 ```bash
 $env:PORT = 3001; npm start
 ```
 
-### Visualization Test Pages
+### 5. Open the Dashboard
 
-- [Species Trend Visualization](http://127.0.0.1:3000/test.html) — Northern Cardinal observations in Massachusetts (2012–2025).
-- [Holiday Comparison Visualization](http://127.0.0.1:3000/holiday-test.html) — Compare holiday bird counts with annual average daily counts across multiple years.
-- [U.S. Map](http://127.0.0.1:3000/us-map.html) - Display and switch views on the U.S map.
+Open the [Dashboard](http://127.0.0.1:3000/dashboard.html) of our project and start exploring Avian Trace!
 
-### API Test Endpoints
+## Screenshots
 
-- [API Health Check](http://127.0.0.1:3000/api/health)
-- [Region Summary](http://127.0.0.1:3000/api/region-summary?region=US-MA)
-- [Species Trend](http://127.0.0.1:3000/api/species-trend?region=US-MA&taxon_id=avibase-4E74AE22)
-- [Holiday Comparison](http://127.0.0.1:3000/holiday-test.html)
+The following screenshots demonstrate the main views of our dashboard:
 
-## ⚠️ Important: Python Usage
+### Task 1 - Geographic Species Richness
 
-**Python is ONLY used for offline data processing and testing.**
+![Choropleth Map](screenshots/t1-choropleth-map.png)
 
-The application itself uses **Node.js + Express, DuckDB, D3.js, and topojson**.
+![Bar Chart](screenshots/t1-bar-chart.png)
 
-Python is not required to run the application when the processed project data has already been downloaded.
+### Task 2 - Long-Term Observation Trends
 
-## 🛠️ Tech Stack
+![Heatmap](screenshots/t2-heatmap.png)
 
-- **Python** — Offline processing and testing
-- **Parquet** — Observation storage
-- **DuckDB** — Analytical databases
-- **Node.js + Express** — Backend API
-- **D3.js** — Interactive frontend visualizations
+![Line Chart](screenshots/t2-line-chart.png)
 
-## 📁 Project Structure
+### Task 3 - Holiday Observation Patterns
 
-```text
-ebird/
-├── backend/       # Express API and SQL queries
-├── frontend/      # D3 visualizations
-├── database/      # DuckDB databases
-│   ├── ebird.duckdb
-│   └── ebird_daily.duckdb
-├── parquet/       # Processed observations
-├── scripts/       # Offline processing and testing
-└── docs/          # Technical documentation
-```
+![Holiday Patterns](screenshots/t3-line-chart.png)
 
-## 🗄️ DuckDB Tables
+### Task 4 - Multi-Location Planning
 
-### Main Database — `ebird.duckdb`
+![Itinerary Planner](screenshots/t4-planner.png)
 
-| Table                     | Description                                        |
-| ------------------------- | -------------------------------------------------- |
-| `taxa`                    | Bird taxonomy and species identifiers              |
-| `states`                  | State codes, names, and observation totals         |
-| `counties`                | County codes, names, and observation totals        |
-| `species_region_year`     | Annual species observation counts by state/county  |
-| `species_region_month`    | Monthly species observation counts by state/county |
-| `summary_completed_years` | Years covered by the generated summaries           |
+### Integrated Dashboard
 
-Inspect the main database:
-
-```bash
-python scripts/inspect_duckdb.py
-```
-
-### Holiday Database — `ebird_daily.duckdb`
-
-| Table                     | Description                                                           |
-| ------------------------- | --------------------------------------------------------------------- |
-| `holidays`                | U.S. holiday dates and names                                          |
-| `species_region_year_avg` | Annual average daily reported bird counts by species and state/county |
-| `species_region_holiday`  | Holiday-specific reported bird counts by species and state/county     |
-
-Inspect the holiday database:
-
-```bash
-python scripts/inspect_duckdb_daily.py
-```
-
-## 🐦 Holiday Bird Count Comparison
-
-The holiday visualization compares the number of birds reported on a selected holiday against the average number reported per calendar day in the same year.
-
-For example, users can explore **House Sparrow observations in Middlesex County, Massachusetts, on Christmas Day from 2012–2025**.
-
-The visualization supports:
-
-- Selecting different bird species.
-- Comparing observations at the state or county level.
-- Selecting different U.S. holidays.
-- Exploring year-to-year changes through an interactive D3 line chart.
-
-## 📝 Notes
-
-- The underlying dataset covers January 2012 through September 2026.
-- Holiday comparisons currently cover complete years from 2012 through 2025.
-- Observation records are not bird population estimates.
-- Reported bird counts can be influenced by seasonal changes and birdwatching activity.
-- Database and Parquet files are excluded from Git.
-- See `docs/` for additional technical documentation.
+![Dashboard](screenshots/integrated.png)
